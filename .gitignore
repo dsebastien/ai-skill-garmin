@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Editor / OS
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Runtime logs
+*.log
+
+# Local environment files (these would contain credentials)
+.env
+.env.local
+*.env
+
+# Accidental token cache leaks (users' tokens should never live in a cloned skill repo)
+tokens.json
+mfa-state.json
+consumer.json
+
+# Claude agent state (if someone clones into a workspace and runs Claude against it)
+.claude/
+
+# Accidental Garmin data dumps
+garmin-*.json
+data.json
