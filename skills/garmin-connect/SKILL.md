@@ -1,7 +1,8 @@
 ---
-name: "garmin-connect"
+name: garmin-connect
 description: Connect to Garmin Connect and query personal health/fitness data — steps, sleep, heart rate, HRV, body battery, training readiness, activities (runs, walks, gym, cycling, swimming). Use when the user asks about their Garmin data, watch data, sleep, workouts, runs, rides, HRV, recovery, training status, or any fitness metric. Supports ad-hoc analytical questions like "how many times did I go to the gym this week?", "how did I sleep last night?", "what's my running pace trend?", "how's my HRV trending?".
-allowed-tools: Read, Bash(bun:*), AskUserQuestion
+license: MIT
+compatibility: Requires Bun runtime, a Garmin Connect account, internet access to connectapi.garmin.com, sso.garmin.com, and thegarth.s3.amazonaws.com. Credentials read from GARMIN_EMAIL and GARMIN_PASSWORD env vars.
 ---
 
 # Garmin Connect

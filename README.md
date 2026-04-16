@@ -1,6 +1,6 @@
 # ai-skill-garmin
 
-A Claude Code skill that connects to Garmin Connect and lets you query your watch data in natural language.
+An [Agent Skill](https://agentskills.io) that connects to Garmin Connect and lets you query your watch data in natural language. Works with any skills-compatible agent (Claude, Cursor, Gemini CLI, OpenCode, Goose, and [many more](https://agentskills.io)).
 
 Ask things like:
 
@@ -10,7 +10,7 @@ Ask things like:
 - "Did I hit my step goal yesterday?"
 - "Show me my last 5 runs with pace."
 
-Claude pulls the data and answers. No manual dashboards, no clicking through Garmin Connect.
+The agent pulls the data and answers. No manual dashboards, no clicking through Garmin Connect.
 
 ## Why this exists
 
@@ -24,13 +24,30 @@ Garmin has no stable public API, and the community libraries (garth, python-garm
 
 ## Install
 
+### Via the `skills` CLI ([vercel-labs/skills](https://github.com/vercel-labs/skills))
+
 ```bash
-git clone https://github.com/<you>/ai-skill-garmin.git
-# Or drop into your Claude skills directory:
-cp -r ai-skill-garmin ~/.claude/skills/garmin-connect
+npx skills add dsebastien/ai-skill-garmin --skill garmin-connect
 ```
 
-If you use Claude Code, the skill is auto-discovered based on `SKILL.md`. If not, you can run the CLI directly.
+Preview: `npx skills add dsebastien/ai-skill-garmin --list`
+
+### Manual install
+
+```bash
+git clone https://github.com/dsebastien/ai-skill-garmin.git
+cp -r ai-skill-garmin/skills/garmin-connect ~/.claude/skills/
+# Or the equivalent path for your agent (see https://agentskills.io for directory conventions)
+```
+
+The skill is auto-discovered from `SKILL.md`. You can also run the CLI directly without an agent.
+
+### Validate the skill
+
+```bash
+npx skills-ref validate ai-skill-garmin/skills/garmin-connect
+# Reference validator: https://github.com/agentskills/agentskills/tree/main/skills-ref
+```
 
 ## Setup
 
@@ -44,11 +61,11 @@ Persist in `~/.config/garmin-api/env` and source from your shell rc if you want.
 ## First login
 
 ```bash
-bun run scripts/garmin.ts login
+bun run skills/garmin-connect/scripts/garmin.ts login
 # → "[auth] MFA required (email) — code sent."
 
 # Check email, then:
-GARMIN_MFA=123456 bun run scripts/garmin.ts login
+GARMIN_MFA=123456 bun run skills/garmin-connect/scripts/garmin.ts login
 # → "[auth] authenticated as <displayName> — tokens cached."
 ```
 
@@ -59,7 +76,7 @@ Tokens are cached at `~/.config/garmin-api/tokens.json` (mode 0600). The OAuth1 
 ## CLI usage
 
 ```bash
-bun run scripts/garmin.ts <command> [args] [--pretty]
+bun run skills/garmin-connect/scripts/garmin.ts <command> [args] [--pretty]
 ```
 
 | Command | Purpose |
@@ -81,24 +98,24 @@ All commands print JSON to stdout; logs go to stderr.
 
 ```bash
 # Last night
-bun run scripts/garmin.ts sleep 2026-04-14 --pretty
+bun run skills/garmin-connect/scripts/garmin.ts sleep 2026-04-14 --pretty
 
 # All workouts this week
-bun run scripts/garmin.ts activities --from 2026-04-08 --to 2026-04-14 --pretty
+bun run skills/garmin-connect/scripts/garmin.ts activities --from 2026-04-08 --to 2026-04-14 --pretty
 
 # Everything about today in one shot
-bun run scripts/garmin.ts summary $(date +%F) --pretty | jq .
+bun run skills/garmin-connect/scripts/garmin.ts summary $(date +%F) --pretty | jq .
 
 # How many gym sessions in April?
-bun run scripts/garmin.ts activities --from 2026-04-01 --to 2026-04-30 \
+bun run skills/garmin-connect/scripts/garmin.ts activities --from 2026-04-01 --to 2026-04-30 \
   | jq '[.[] | select(.activityType.typeKey | test("strength|fitness_equipment|indoor_cardio"))] | length'
 ```
 
-## Using with Claude
+## Using with an agent
 
-Once installed as a skill, Claude can invoke it autonomously. Ask questions in natural language; Claude picks the right subcommand, parses the JSON, and answers.
+Once installed as a skill, any [skills-compatible agent](https://agentskills.io) can invoke it autonomously. Ask questions in natural language; the agent picks the right subcommand, parses the JSON, and answers.
 
-The skill manifest (`SKILL.md`) documents the query patterns Claude uses.
+The skill manifest (`SKILL.md`) documents the query patterns agents use.
 
 ## Security
 
@@ -112,7 +129,7 @@ Garmin rotates endpoints and consumer secrets occasionally. Known failure modes:
 
 | Symptom | Likely cause | Remediation |
 |---|---|---|
-| `401 Invalid signature for signature method HMAC-SHA1` | Consumer secret rotated | Pull the current pair from `https://thegarth.s3.amazonaws.com/oauth_consumer.json` and update the constants at the top of `scripts/garmin.ts` |
+| `401 Invalid signature for signature method HMAC-SHA1` | Consumer secret rotated | Pull the current pair from `https://thegarth.s3.amazonaws.com/oauth_consumer.json` and update the constants at the top of `skills/garmin-connect/scripts/garmin.ts` |
 | `404` on `/sso/mobile/api/login` | Endpoint moved | Check [garth](https://github.com/matin/garth) upstream for the new path |
 | `429` or `403` on login | Cloudflare rate limit / UA block | Wait 10+ minutes before retrying |
 
@@ -120,7 +137,10 @@ The compatibility surface is small (auth flow + ~6 GET endpoints), so patching i
 
 ## Credits
 
-Auth flow ported from [garth](https://github.com/matin/garth) (MIT). The mobile JSON login pattern was documented via [python-garminconnect #332](https://github.com/cyberjunky/python-garminconnect/issues/332) after Garmin's March 2026 overhaul.
+- [Agent Skills](https://agentskills.io) — the open standard this skill conforms to
+- Auth flow ported from [garth](https://github.com/matin/garth) (MIT)
+- Mobile JSON login pattern documented via [python-garminconnect #332](https://github.com/cyberjunky/python-garminconnect/issues/332) after Garmin's March 2026 overhaul
+- [vercel-labs/skills](https://github.com/vercel-labs/skills) — the `skills add` CLI
 
 ## License
 
